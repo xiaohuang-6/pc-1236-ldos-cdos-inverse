@@ -10,8 +10,8 @@
 
 This work establishes a self-contained analytical and computer-certified framework answering which subwavelength bulk structural features of a **lossless, transparent disordered dielectric** can and cannot be recovered from single-point local density of states (LDOS) and two-point cross density of states (CDOS) measurements, accompanied by a verbatim mathematical audit of five primary open-access references cited in Vynck et al. (2023):
 
-1. **Theorem 1 (Evanescent Weyl Kernel, Cauchy–Gram Ill-Conditioning, Lambert-$W$ Ceiling, and Parity Degeneracy):** Proves the exact 2D Hankel transforms underlying Vynck et al. (2023) Eqs. (140)–(141) and the half-space quasistatic Born kernel; proves the exact rational Cauchy–Gram determinant $\det[1/(2(z_i+z_j))]$ for $N = 2, 4, 6, 8$ ($\kappa_2(G_6) = 4.94944680 \times 10^8$); certifies the exact Lambert-$W$ resolution ceiling $q_{\max}(\eta, z)\, z = -W_{-1}(-\eta^{1/2}/e)$ (improving dynamic range by $10^6\times$ from $\eta = 10^{-6}$ to $10^{-12}$ raises $q_{\max} z$ by only $1.728497\times$); and proves mirror-parity invariance of axis-aligned single-point LDOS vs. exact sign reversal in two-point cross-polarized CDOS.
-2. **Theorem 2 (Born-Series Cancellation, Exact Full-Wave Cavity-Excluded Green's FT, $S(q)$ Sensitivity Kernels, and Realizable Non-Identifiability):** Proves verbatim that Leseur et al. (2017) Eq. (16) is exact and that in the **first-order Born** expansion for a lossless dipole scatterer, all $x^{-4}, x^{-3}, x^{-2}, x^{-1}, x^0$ terms cancel identically in the orientation-averaged LDOS, leaving $+\frac{11}{30\pi}\frac{\alpha_0 k_0^2}{R}$, whereas projected dipoles retain an $O(\alpha_0 R^{-3}) P_2(\cos\theta)$ linear shift; derives the **exact full-wave retarded Fourier transform** $\mathbf{F}(\mathbf{p}; k_0, R_0)$ of $\mathbf{G}_0(\mathbf{r}; k_0)\mathbf{1}_{|\mathbf{r}|>R_0}$ valid for all complex $k_0$ ($\operatorname{Im} k_0 > 0$) and all $p \neq k_0$; proves the exact quasistatic structure-factor kernel $W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; R_0) = 2[j_1(q R_0)/(q R_0)]^2$ with closed-form antiderivative, stealthy hyperuniform suppression $\sim 3/(\pi K R_0)$, and five certified blind wavenumbers $\tan(u_m) = u_m$; and constructs an explicit smooth $C^\infty$-bump perturbation $\delta S(q)$ strictly supported above $2 k_0$ ($0.7062 \le S(q)$, $|h(r)| \le 0.568859 < 1$) that leaves $\ell_s$, $\ell^*$, and single-point mean LDOS identically unchanged while separating two-point CDOS cleanly.
+1. **Theorem 1 (Evanescent Weyl Kernel, Cauchy–Gram Ill-Conditioning, Lambert-$W$ Ceiling, and Symmetry-Plane Parity Degeneracy):** Proves the exact 2D Hankel transforms underlying Vynck et al. (2023) Eqs. (140)–(141) and the half-space quasistatic Born kernel; proves the exact rational Cauchy–Gram determinant $\det[1/(2(z_i+z_j))]$ for $N = 2, 4, 6, 8$ of the $q$-space forward Gram matrix $G_N = A_N A_N^*$, with $\kappa_2(G_6) = 4.94944680 \times 10^8$ and **data-inversion amplification** $\kappa_2(A_6) = \sqrt{\kappa_2(G_6)} = 2.22473522 \times 10^4$ (describing recovery of a function of $q$, *not* depth, since the fixed-$q$ depth kernel has rank 1); certifies the exact Lambert-$W$ resolution ceiling $q_{\max}(\eta, z)\, z = -W_{-1}(-\eta^{1/2}/e)$ (improving dynamic range by $10^6\times$ from $\eta = 10^{-6}$ to $10^{-12}$ raises $q_{\max} z$ by only $1.728497\times$); and proves mirror-parity invariance of axis-aligned single-point LDOS **strictly on the reflection symmetry plane** vs. sign reversal in two-point cross-polarized CDOS (explicitly noting that point LDOS at the off-plane CDOS sites $\mathbf{r}_L, \mathbf{r}_R$ already distinguishes the two arrangements).
+2. **Theorem 2 (Born-Series Cancellation, Exact Full-Wave Cavity-Excluded Green's FT, Full $O(\alpha_0^2)$ $S(q)$ Kernels, and Non-Identifiability Pair):** Proves verbatim that Leseur et al. (2017) Eq. (16) is exact and that in the **first-order Born** expansion for a lossless dipole scatterer, all $x^{-4}, x^{-3}, x^{-2}, x^{-1}, x^0$ terms cancel identically in the orientation-averaged LDOS, leaving $+\frac{11}{30\pi}\frac{\alpha_0 k_0^2}{R}$, whereas projected dipoles retain an $O(\alpha_0 R^{-3}) P_2(\cos\theta)$ linear shift; derives the **exact full-wave retarded Fourier transform** $\mathbf{F}(\mathbf{p}; k_0, R_0)$ of $\mathbf{G}_0(\mathbf{r}; k_0)\mathbf{1}_{|\mathbf{r}|>R_0}$ valid for all complex $k_0$ ($\operatorname{Im} k_0 > 0$) and all $p \neq k_0$; derives the **full $O(\alpha_0^2)$ quasistatic pair kernels** $W_{\mathrm{LDOS}}^{\mathrm{tot}}(u) = W_1(u) + W_{23}(u)$ and $W_{\mathrm{CDOS}}^{\mathrm{fact}}(u; \delta) = W_1(u) j_0(u\delta) + W_{23}^{\mathrm{fact}}(u; \delta)$ including both $2\operatorname{Re}(\mathbf{p}_0\cdot\mathbf{p}^{(2)})$ source–doubly-scattered interference terms (exact closed forms, verified in real and Fourier space), clarifies that the hyperuniform suppression ratio and five certified blind roots $\tan(u_m)=u_m$ apply strictly to the single-scattering radiative term $W_1$ (and $F_\parallel$), *not* to the full kernel $W_{\mathrm{LDOS}}^{\mathrm{tot}}$; and constructs a redone smooth $C^\infty$-bump perturbation ($A_2 = 0.6664001334$, $S_1 \ge 0.6668$, $|h_1| \le 0.6122830408 < 1$) leaving $q \le 2k_0$ transport and full $O(\alpha_0^2)$ mean LDOS identically unchanged while separating two-point CDOS in both the factorized and disjoint double-ball cavity geometries.
 3. **Theorem 3 (Passive/Reciprocal PSD Cone, 3-Point CDOS Inequality, Coupled-Dipole Verification, and Riboli Convolution Theorem):** Proves the reciprocal passive PSD matrix cone and the 3-point determinant inequality $1 - c_{12}^2 - c_{13}^2 - c_{23}^2 + 2 c_{12} c_{13} c_{23} \ge 0$; verifies exact 3D longitudinal/transverse vacuum CDOS connectivities; validates full-wave 16-dipole multiple scattering with exact optical-theorem power conservation (`3.331e-16`); and verifies both Riboli et al. (2017) Eq. (S10) normalization (`1.488e-24`) and Eq. (S11) 2D convolution theorem (`0.000e+00`).
 4. **Theorem 4 (Verbatim Literature Audit):** Confirms exact published formulas and proves five concrete published discrepancies (plus one minor notation typo) across Leseur et al. (2017), de Sousa et al. (2016), and Canaguier-Durand et al. (2019).
 
@@ -67,33 +67,33 @@ Applying $-\nabla_{\mathbf{r}} \nabla_{\mathbf{r}'}$ assigns the vector factor $
 
   verified at $\rho/\ell_c \in \{0, 0.5, 1, 2\}$ to maximum absolute error `0.000e+00`.
 
-### 1(b) Compactness, Hilbert–Schmidt Norm, and Exact Cauchy–Gram Ill-Conditioning
+### 1(b) Compactness, Rank-1 Fixed-$q$ Depth Kernel, and $q$-Space Cauchy–Gram Ill-Conditioning
 
-For recovering a depth-dependent Fourier component $f(t) = \widetilde{\Delta\epsilon}(\mathbf{q}, -t)$ ($t \in [0, H]$) from multi-height measurements $z \in [z_0, z_1]$ ($0 < z_0 < z_1$), the forward map is the finite Laplace operator
+For a fixed transverse wavenumber $q$, the depth forward map recovering $f_q(t) = \widetilde{\Delta\epsilon}(\mathbf{q}, -t)$ ($t \in [0, H]$) from multi-height measurements $z \in [z_0, z_1]$ ($0 < z_0 < z_1$) is
 
 $$
-(L_q f)(z) = \int_0^H e^{-2q(z+t)} f(t)\, dt.
+(L_q f_q)(z) = \int_0^H e^{-2q(z+t)} f_q(t)\, dt = e^{-2qz} \int_0^H e^{-2qt} f_q(t)\, dt.
 $$
 
-Because its kernel is smooth and square-integrable, $L_q$ is compact and Hilbert–Schmidt (for fixed $q$, $e^{-2q(z+t)} = e^{-2qz}e^{-2qt}$ is rank-1 positive; the full multi-$q$ Laplace operator $(L f)(z) = \int_0^\infty e^{-2qz} f(q)\, dq$ is strictly infinite-rank, compact, and Hilbert–Schmidt on $[z_0, z_1]$). Integrating $e^{-2q(z+t)}$ over $z \in [z_0, z_1]$ and $t \in [0, H]$ yields the exact identity (verified symbolically in SymPy to difference `0`):
+Because $e^{-2q(z+t)} = e^{-2qz} e^{-2qt}$ separates identically (its $2 \times 2$ minor vanishes identically in SymPy), $L_q$ is **strictly rank-1** at fixed $q$: sampling at multiple heights $z_1, \dots, z_N$ merely rescales the single exponential moment $\int_0^H e^{-2qt} f_q(t)\, dt$ by $(e^{-2qz_1}, \dots, e^{-2qz_N})$ and gives **no depth resolution**. Integrating $e^{-2q(z+t)}$ over $z \in [z_0, z_1]$ and $t \in [0, H]$ gives the exact integral identity (SymPy difference `0`):
 
 $$
 \int_{z_0}^{z_1} \int_0^H e^{-2q(z+t)}\, dt\, dz = \frac{(e^{-2q z_0} - e^{-2q z_1})(1 - e^{-2q H})}{4 q^2}.
 $$
 
-When $N$ distinct probe heights $0 < z_1 < z_2 < \dots < z_N$ sample the Laplace transform over $q \in (0, \infty)$, the $N \times N$ Gram matrix has exact entries
+By contrast, recovering an unknown **function of transverse wavenumber $q$**, $f \in L^2(0, \infty)$, from $N$ distinct probe heights $0 < z_1 < z_2 < \dots < z_N$ defines the compact, infinite-rank multi-$q$ Laplace forward operator $(A_N f)_i = \int_0^\infty e^{-2q z_i} f(q)\, dq$. Its $N \times N$ **Gram matrix** $G_N = A_N A_N^*$ has exact entries
 
 $$
-G_{ij} = \int_0^\infty e^{-2q(z_i + z_j)}\, dq = \frac{1}{2(z_i + z_j)}.
+(G_N)_{ij} = (A_N A_N^*)_{ij} = \int_0^\infty e^{-2q(z_i + z_j)}\, dq = \frac{1}{2(z_i + z_j)}.
 $$
 
 By Cauchy's determinant identity,
 
 $$
-\det G = \frac{\prod_{1 \le i < j \le N} (z_i - z_j)^2}{2^N \prod_{i=1}^N \prod_{j=1}^N (z_i + z_j)} > 0.
+\det G_N = \frac{\prod_{1 \le i < j \le N} (z_i - z_j)^2}{2^N \prod_{i=1}^N \prod_{j=1}^N (z_i + z_j)} > 0.
 $$
 
-Although $\det G > 0$ implies formal algebraic uniqueness of finite-parameter Prony/exponential fits in zero noise, the determinant collapses super-exponentially with $N$. For uniform standoff heights $z_i = \frac{1}{10} + \frac{i-1}{20}$ ($i = 1, \dots, N$), exact rational Bareiss elimination in `verify.py` matches the closed-form Cauchy identity identically:
+Although $\det G_N > 0$ implies formal algebraic uniqueness of $N$-parameter exponential fits in zero noise, the determinant collapses super-exponentially with $N$. For uniform standoff heights $z_i = \frac{1}{10} + \frac{i-1}{20}$ ($i = 1, \dots, N$), exact rational Bareiss elimination in `verify.py` matches the closed-form Cauchy identity identically:
 
 | $N$ | Exact $\det G_N \in \mathbb{Q}$ | Approximate decimal |
 | --- | --- | --- |
@@ -102,13 +102,19 @@ Although $\det G > 0$ implies formal algebraic uniqueness of finite-parameter Pr
 | $6$ | `5/22630943407146826752` | $2.209 \times 10^{-19}$ |
 | $8$ | `5/617523090820815539645290309341413376` | $8.097 \times 10^{-36}$ |
 
-At $N = 6$, 80-dps spectral computation gives the exact condition number
+At $N = 6$, 80-dps spectral computation gives the exact Gram-matrix condition number
 
 $$
-\kappa_2(G_6) = \frac{\lambda_{\max}(G_6)}{\lambda_{\min}(G_6)} \approx 4.94944680034 \times 10^8,
+\kappa_2(G_6) = \kappa_2(A_6 A_6^*) = \frac{\lambda_{\max}(G_6)}{\lambda_{\min}(G_6)} \approx 4.94944680034 \times 10^8,
 $$
 
-with 80-dps `flint.arb_mat.det()` rigorously enclosing the exact rational determinant `5/22630943407146826752`. Hence depth-resolved multi-exponential recovery of bulk profiles from standoff sweeps is severely ill-posed: even 6 height samples amplify relative noise by $\sim 5 \times 10^8$.
+with 80-dps `flint.arb_mat.det()` rigorously enclosing the exact rational determinant `5/22630943407146826752`. Because the singular values of $A_6$ are $\sigma_k(A_6) = \sqrt{\lambda_k(A_6 A_6^*)}$, the **data-inversion amplification** (spectral condition number of $A_6$, bounding worst-case relative-error amplification in minimum-norm $q$-space inversion $f = A_6^+ y$) is the **square root**:
+
+$$
+\kappa_2(A_6) = \frac{\sigma_{\max}(A_6)}{\sigma_{\min}(A_6)} = \sqrt{\kappa_2(G_6)} \approx 2.22473522028 \times 10^4.
+$$
+
+Thus even 6 height samples make **Laplace recovery of a $q$-space function** severely ill-conditioned (data-inversion amplification $\approx 2.22 \times 10^4$), whereas at fixed $q$ multiple heights provide **no depth resolution** at all (rank 1). *(Revision-1 correction: Revision 0 misstated $\kappa_2(G_6) \approx 4.9 \times 10^8$ as the data-inversion amplification and described it as depth recovery.)*
 
 ### 1(c) Exact Lambert-$W$ Resolution Ceiling
 
@@ -125,17 +131,16 @@ Certified in 80-dps `python-flint` Arb (residual $< 10^{-70}$):
 
 Improving the signal-to-noise ratio by six orders of magnitude ($10^6\times$) improves the recoverable transverse spatial resolution by only a factor of $17.6884207909 / 10.2334134765 = 1.7284966382$. Subwavelength structural recovery across a vacuum gap $z > 0$ obeys strict **logarithmic stability**.
 
-### 1(d) Mirror-Parity Degeneracy of Axis-Aligned Point LDOS vs. Two-Point CDOS
+### 1(d) Symmetry-Plane Mirror-Parity Degeneracy of Axis-Aligned Point LDOS (vs. Off-Plane LDOS and CDOS)
 
-Consider two subwavelength point scatterers placed symmetrically under the reflection $M_x : (x, y, z) \mapsto (-x, y, z)$ at $\mathbf{s}_\pm = (\pm d, 0, -h)$ with distinct polarizabilities $(\alpha_A, \alpha_B)$, compared with the mirror-reflected twin $(\alpha_B, \alpha_A)$. At a probe site $\mathbf{r}_0 = (0, 0, z)$ on the symmetry plane, the quasistatic second-order Green's shift $\delta\mathbf{G}(\mathbf{r}_0, \mathbf{r}_0) = \sum_{\pm} \alpha_\pm \mathbf{G}_0(\mathbf{r}_0, \mathbf{s}_\pm) \mathbf{G}_0(\mathbf{s}_\pm, \mathbf{r}_0)$ obeys $M_x \delta\mathbf{G}_{\mathrm{mirr}}(\mathbf{r}_0, \mathbf{r}_0) M_x = \delta\mathbf{G}_{\mathrm{orig}}(\mathbf{r}_0, \mathbf{r}_0)$. Because $M_x = \operatorname{diag}(-1, 1, 1)$ commutes with all diagonal entries, **all three axis-aligned point LDOS components** ($\delta G_{xx}, \delta G_{yy}, \delta G_{zz}$) and the isotropic trace $\operatorname{Tr}\delta\mathbf{G}$ are **identically invariant** under swapping $\alpha_A \leftrightarrow \alpha_B$ (numerical residual `0.00e+00`).
+Consider two subwavelength point scatterers placed symmetrically under the reflection $M_x : (x, y, z) \mapsto (-x, y, z)$ at $\mathbf{s}_\pm = (\pm d, 0, -h)$ with distinct polarizabilities $(\alpha_A, \alpha_B)$, compared with the mirror-reflected twin $(\alpha_B, \alpha_A)$. At a probe site $\mathbf{r}_0 = (0, 0, z)$ **on the symmetry plane $x = 0$**, the quasistatic second-order Green's shift $\delta\mathbf{G}(\mathbf{r}_0, \mathbf{r}_0) = \sum_{\pm} \alpha_\pm \mathbf{G}_0(\mathbf{r}_0, \mathbf{s}_\pm) \mathbf{G}_0(\mathbf{s}_\pm, \mathbf{r}_0)$ obeys $M_x \delta\mathbf{G}_{\mathrm{mirr}}(\mathbf{r}_0, \mathbf{r}_0) M_x = \delta\mathbf{G}_{\mathrm{orig}}(\mathbf{r}_0, \mathbf{r}_0)$. Because $M_x = \operatorname{diag}(-1, 1, 1)$ commutes with all diagonal entries, **all three axis-aligned point LDOS components** ($\delta G_{xx}, \delta G_{yy}, \delta G_{zz}$) and the isotropic trace $\operatorname{Tr}\delta\mathbf{G}$ measured **at $\mathbf{r}_0$ on the symmetry plane** are **identically invariant** under swapping $\alpha_A \leftrightarrow \alpha_B$ (numerical residual `0.00e+00`).
 
-By contrast, for two axis-aligned probes at $\mathbf{r}_L = (-r_p, 0, z)$ and $\mathbf{r}_R = (+r_p, 0, z)$ (with $d = 0.4$, $h = 0.3$, $z = 0.5$, $r_p = 0.2$, $\alpha_A = 1.0$, $\alpha_B = 0.2$), reflection swaps $\mathbf{r}_L \leftrightarrow \mathbf{r}_R$, and reciprocity $\mathbf{G}(\mathbf{r}_R, \mathbf{r}_L) = \mathbf{G}(\mathbf{r}_L, \mathbf{r}_R)^T$ yields the exact identity
+By contrast, for two axis-aligned probes at off-plane sites $\mathbf{r}_L = (-r_p, 0, z)$ and $\mathbf{r}_R = (+r_p, 0, z)$ (with $d = 0.4$, $h = 0.3$, $z = 0.5$, $r_p = 0.2$, $\alpha_A = 1.0$, $\alpha_B = 0.2$), reflection swaps $\mathbf{r}_L \leftrightarrow \mathbf{r}_R$:
 
-$$
-\delta G_{\mathrm{mirr}}(\mathbf{r}_L, \mathbf{r}_R)_{xz} = -\delta G_{\mathrm{orig}}(\mathbf{r}_L, \mathbf{r}_R)_{zx}
-$$
+- **Two-point cross-polarized CDOS between $(\mathbf{r}_L, \mathbf{r}_R)$:** Reciprocity $\mathbf{G}(\mathbf{r}_R, \mathbf{r}_L) = \mathbf{G}(\mathbf{r}_L, \mathbf{r}_R)^T$ yields $\delta G_{\mathrm{mirr}}(\mathbf{r}_L, \mathbf{r}_R)_{xz} = -\delta G_{\mathrm{orig}}(\mathbf{r}_L, \mathbf{r}_R)_{zx}$ (`0.00e+00`), so $\delta G_{xz}(\mathbf{r}_L, \mathbf{r}_R) + \delta G_{zx}(\mathbf{r}_L, \mathbf{r}_R)$ strictly flips sign (`-0.019387` vs. `+0.019387`, separation `0.03877420`).
+- **Single-point LDOS evaluated at those same off-plane sites $\mathbf{r}_L, \mathbf{r}_R$:** Reflection swaps $\delta G_{ii}^{\mathrm{mirr}}(\mathbf{r}_L, \mathbf{r}_L) = \delta G_{ii}^{\mathrm{orig}}(\mathbf{r}_R, \mathbf{r}_R)$ (`0.00e+00`), so **point LDOS at $\mathbf{r}_L$ (or $\mathbf{r}_R$) already distinguishes the two mirror arrangements**, with separations $|\delta G_{zz}^{\mathrm{orig}}(\mathbf{r}_L) - \delta G_{zz}^{\mathrm{mirr}}(\mathbf{r}_L)| = 0.04681097$ and $|\operatorname{Tr}\delta\mathbf{G}^{\mathrm{orig}}(\mathbf{r}_L) - \operatorname{Tr}\delta\mathbf{G}^{\mathrm{mirr}}(\mathbf{r}_L)| = 0.06627432$.
 
-(verified to `0.00e+00`). Hence the symmetric off-diagonal cross-polarized combination $\delta G_{xz}(\mathbf{r}_L, \mathbf{r}_R) + \delta G_{zx}(\mathbf{r}_L, \mathbf{r}_R)$ **strictly flips sign** under mirror reflection (`-0.019387` vs. `+0.019387`, separation `0.03877420`). (Remark: tilted $45^\circ$ local polarizations at $\mathbf{r}_0$ also access $G_{xz}(\mathbf{r}_0, \mathbf{r}_0)$ and therefore break mirror symmetry locally; the no-go theorem applies strictly to axis-aligned and orientation-averaged point LDOS measurements on the reflection plane.)
+*(Scope clarification, revision 1: This example demonstrates mirror-parity blindness **only** for axis-aligned and orientation-averaged point LDOS measured **on the reflection symmetry plane $x = 0$** — not for off-plane point-LDOS scans at $\mathbf{r}_L, \mathbf{r}_R$, and not for tilted $45^\circ$ local polarizations at $\mathbf{r}_0$ that access $\delta G_{xz}(\mathbf{r}_0, \mathbf{r}_0)$. It does not show that CDOS beats point LDOS when both are measured at the same off-plane sites $\mathbf{r}_L, \mathbf{r}_R$.)*
 
 ---
 
@@ -218,35 +223,58 @@ $$
 
 Notably, $F_\parallel$ is **entire in $p$** (zero pole at the Ewald sphere $p = k_0$) and vanishes identically for **all** $k_0$ at the roots of $j_1(p R_0) = 0$. Verified directly against 60-dps radial numerical integration at complex $k_0 = 0.7 + 0.3i$, $R_0 = 1.1$ for both $p = 0.4 < |k_0|$ and $p = 2.3 > |k_0|$, with maximum complex discrepancy `5.709e-13`.
 
-### 2(d) Exact Quasistatic $S(q)$ Sensitivity Kernel, Hyperuniform Suppression, and Blind Wavenumbers
+### 2(d) Full $O(\alpha_0^2)$ Quasistatic $S(q)$ Kernels (Including $2\operatorname{Re}\mathbf{p}_0\cdot\mathbf{p}^{(2)}$ Interference)
 
-In the single-scattering (Born) field approximation $\mathbf{p}_n = \alpha_0 k_0^2 \mathbf{G}_0(\mathbf{r}_n, \mathbf{r}_1)\mathbf{u}_1$ inside a lossless scatterer ensemble with density $n$, spherical exclusion radius $R_0$ around each emitter, and static structure factor $S(q) = 1 + n\hat{h}(q)$ (under the hole-correction approximation $g_2(\mathbf{r}_n, \mathbf{r}_m) = 1 + h(|\mathbf{r}_n - \mathbf{r}_m|)$ for $|\mathbf{r}_n - \mathbf{r}_1|, |\mathbf{r}_m - \mathbf{r}_2| > R_0$), applying the exact optical theorem (de Sousa et al. 2016 Eq. (8)) and Parseval's identity in the quasistatic regime ($k_0 R_0 \ll 1$, $q \gg k_0$) yields the fluctuation contribution to the isotropic mean LDOS ($\Delta = 0$) and two-point CDOS ($\Delta = |\mathbf{r}_1 - \mathbf{r}_2|$):
+Expanding the exact lossless coupled-dipole equations $\mathbf{p}_n = \alpha k_0^2 \mathbf{G}_0(\mathbf{r}_n, \mathbf{r}_1)\mathbf{p}_0 + \alpha k_0^2 \sum_{m \neq n} \mathbf{G}_0(\mathbf{r}_n, \mathbf{r}_m)\mathbf{p}_m$ with $\alpha = \alpha_0 + i \frac{k_0^3}{6\pi}\alpha_0^2 + O(\alpha_0^3)$ ($\mathbf{p}_0 = \mathbf{u}_1 / k_0^2$) to **complete** order $O(\alpha_0^2)$ gives
 
 $$
-\frac{\langle\Delta\rho_{\mathrm{iso}}(\Delta)\rangle_{\mathrm{fluct}}^{(2)}}{\rho_0} = \frac{n \alpha_0^2}{2\pi^2} \int_0^\infty q^2 S(q)\, W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; R_0)\, j_0(q\Delta)\, dq, \qquad W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; R_0) = 2\left[\frac{j_1(q R_0)}{q R_0}\right]^2 \ge 0.
+\Delta\mathbf{G}^{(2)}(\mathbf{r}_2, \mathbf{r}_1) = i\frac{k_0^5 \alpha_0^2}{6\pi}\sum_n \mathbf{G}_0(\mathbf{r}_2, \mathbf{r}_n)\mathbf{G}_0(\mathbf{r}_n, \mathbf{r}_1) + \alpha_0^2 k_0^4 \sum_{n} \sum_{m \neq n} \mathbf{G}_0(\mathbf{r}_2, \mathbf{r}_n)\mathbf{G}_0(\mathbf{r}_n, \mathbf{r}_m)\mathbf{G}_0(\mathbf{r}_m, \mathbf{r}_1).
 $$
 
-(Here $S(q)$ denotes the mean-subtracted fluctuation structure factor; the coherent $(2\pi)^3 n\delta(\mathbf{q})$ term supplies the separate mean-medium cavity wall term.) For polarized probes aligned along $\boldsymbol{\Delta}$ (longitudinal) or perpendicular to $\boldsymbol{\Delta}$ (transverse), the angular kernel $2 j_0(q\Delta)$ becomes $2 j_0(q\Delta) - 2 j_2(q\Delta)$ and $2 j_0(q\Delta) + j_2(q\Delta)$, respectively (both verified in 60-dps `mpmath` to $< 10^{-50}$; their $\frac{1}{3}(\text{long} + 2\,\text{trans})$ average restores $2 j_0(q\Delta)$).
+Writing $\mathbf{G}_0 = \mathbf{R} + i\mathbf{I}$ in the exact optical theorem $P_{\mathrm{rad}}/P_0$ (de Sousa et al. 2016 Eq. (8)), the $O(\alpha_0^2)$ pair ($n \neq m$) contribution decomposes identically into **three** terms of the same order $O(n^2\alpha_0^2)$:
 
-Three exact corollaries follow:
+$$
+\operatorname{Im}(\mathbf{G}_{2n}\mathbf{G}_{nm}\mathbf{G}_{m1}) = \underbrace{\mathbf{R}_{2n}\mathbf{I}_{nm}\mathbf{R}_{m1}}_{T_1:\; \mathbf{p}_n^{(1)*}\cdot\mathbf{I}_{nm}\mathbf{p}_m^{(1)}} + \underbrace{\mathbf{I}_{2n}\mathbf{R}_{nm}\mathbf{R}_{m1} + \mathbf{R}_{2n}\mathbf{R}_{nm}\mathbf{I}_{m1}}_{T_2 + T_3:\; 2\operatorname{Re}[\mathbf{p}_0^*\cdot\mathbf{I}\mathbf{p}^{(2)}]} - \underbrace{\mathbf{I}_{2n}\mathbf{I}_{nm}\mathbf{I}_{m1}}_{O(k_0^3)\text{ subleading}}.
+$$
 
-1. **Exact closed-form antiderivative & Poisson limit.** Direct SymPy FTC verification confirms
+*(Revision-1 correction: Revision 0 dropped the source–doubly-scattered interference $T_2 + T_3 = 2\operatorname{Re}(\mathbf{p}_0\cdot\mathbf{p}^{(2)})$, which is also $O(\alpha_0^2)$ and depends on $h(r)$. Pointwise 60-dps `mpmath` verification at $k_0 = 10^{-6}$ confirms $\frac{6\pi}{k_0}\frac{k_0^4}{3}\operatorname{Im}\operatorname{Tr}(\mathbf{G}_{1n}\mathbf{G}_{nm}\mathbf{G}_{m1}) = T_1 + T_2 + T_3$ to `8.357e-16`, where $\mathbf{g}(\mathbf{r}) \equiv k_0^2 \mathbf{G}^{\mathrm{qs}}(\mathbf{r}) = \frac{1}{4\pi r^3}(3\hat{\mathbf{r}}\hat{\mathbf{r}}^T - \mathbf{I})$ and $\mathbf{I} = \frac{k_0}{6\pi}\mathbf{I}_3 + O(k_0^3 r^2)$.)*
 
+Consider a lossless ensemble with density $n$, pair correlation $g_2(\mathbf{r}_n, \mathbf{r}_m) = 1 + h(|\mathbf{r}_n - \mathbf{r}_m|)$ ($S(q) - 1 = n\hat{h}(q)$), and hole-correction exclusion $\mathbf{r}_n \in \Omega_1 = \{|\mathbf{r}_n - \mathbf{r}_1| > R_0\}$, $\mathbf{r}_m \in \Omega_2 = \{|\mathbf{r}_m - \mathbf{r}_2| > R_0\}$. At $\Delta = |\mathbf{r}_1 - \mathbf{r}_2| = 0$ ($\Omega_1 = \Omega_2 = B_{R_0}(\mathbf{r}_1)^c$), the $n = m$ self term contributes $\frac{n\alpha_0^2}{6\pi R_0^3}$ (independent of $h$), the coherent $g_2 = 1$ piece is independent of $h$ (canceling in any difference $S_1 - S_2$ at fixed $n$), and the **complete** $O(\alpha_0^2)$ isotropic mean-LDOS pair functional of $h$ is:
+
+$$
+\frac{\langle\Delta\rho_{\mathrm{iso}}(0)\rangle_{\mathrm{pair}, h}^{(2)}}{\rho_0} = n^2 \alpha_0^2 \int_0^\infty \frac{ds}{s}\, h(s R_0)\,[K_1(s) + K_{23}(s)] = \frac{n\alpha_0^2}{2\pi^2 R_0^3} \int_0^\infty u^2 [S(u/R_0) - 1]\, W_{\mathrm{LDOS}}^{\mathrm{tot}}(u)\, du,
+$$
+
+with $W_{\mathrm{LDOS}}^{\mathrm{tot}}(u) = W_1(u) + W_{23}(u)$, where:
+
+1. **Radiative scatterer–scatterer kernel $W_1$ (from $T_1$):**
    $$
-   \int_0^x j_1(u)^2\, du = \frac{\operatorname{Si}(2x)}{3} + \frac{x^2(\cos 2x - 3) + 2x\sin 2x + \cos 2x - 1}{6 x^3},
+   W_1(u) = 2\left[\frac{j_1(u)}{u}\right]^2 \ge 0, \qquad W_1(0^+) = \frac{2}{9}, \qquad W_1(u) \sim \frac{2\cos^2 u}{u^4}.
    $$
-
-   with limit $0$ at $x = 0$ and $\pi/6$ as $x \to \infty$. Thus for uncorrelated Poisson scatterers ($S(q) \equiv 1$), $\langle\Delta\Gamma\rangle_{\mathrm{fluct}}^{(2)}/\Gamma_0 = \frac{n\alpha_0^2}{\pi^2 R_0^3}\frac{\pi}{6} = \frac{n\alpha_0^2}{6\pi R_0^3}$, matching the real-space integral $n \int_{r>R_0} \frac{\alpha_0^2}{8\pi^2 r^6} 4\pi r^2\, dr$ identically.
-
-2. **Near-field stealthy hyperuniform suppression.** For an idealized stealthy hyperuniform fluid with $S(q) = 0$ for $q < K$ and $S(q) = 1$ for $q > K$, the ratio to the Poisson mean LDOS enhancement is
-
+2. **Source–doubly-scattered interference kernel $W_{23}$ (from $T_2 + T_3$):** By symmetry $T_2 = T_3$ at $\Delta = 0$. Writing $s = |\mathbf{r}_n - \mathbf{r}_m|/R_0$ and $r = |\mathbf{r}_m|/R_0$, the angular integral of $P_2(\cos\theta_s)$ over $|\mathbf{r}_m + \mathbf{s}| > R_0$ yields $\frac{1}{2} c_{\max}(1 - c_{\max}^2)$ with $c_{\max} = (1 - r^2 - s^2)/(2rs)$ for $|r - 1| < s < r + 1$. Exact SymPy integration over $r \in [\max(1, s-1), s+1]$ yields the continuous radial kernel:
    $$
-   \frac{\langle\Delta\Gamma\rangle_{\mathrm{HU}}^{(2)}}{\langle\Delta\Gamma\rangle_{\mathrm{Poisson}}^{(2)}} = 1 - \frac{6}{\pi}\int_0^{K R_0} j_1(u)^2\, du \sim \frac{3}{\pi K R_0} \qquad (K R_0 \gg 1).
+   K_{23}(s) = \begin{cases} \dfrac{s(s^2 - 6)}{24}, & 0 < s \le 2, \\[8pt] -\dfrac{4}{3 s^3}, & s > 2, \end{cases}
+   \qquad K_{23}(2^\pm) = -\frac{1}{6}.
    $$
+   Its spherical Bessel transform $W_{23}(u) = \int_0^\infty \frac{K_{23}(s)}{s} j_0(us)\, ds$ evaluates in exact closed form (SymPy difference `0`):
+   $$
+   W_{23}(u) = \left(\frac{u^3}{18} - \frac{1}{4u}\right)\!\left(\operatorname{Si}(2u) - \frac{\pi}{2}\right) + \left(\frac{u^2}{36} - \frac{1}{72} - \frac{1}{12u^2}\right)\cos 2u + \left(\frac{u}{72} - \frac{1}{48u} + \frac{1}{24u^3}\right)\sin 2u - \frac{\pi}{8u},
+   $$
+   with $W_{23}(0^+) = -\frac{4}{9}$ (hence $W_{\mathrm{LDOS}}^{\mathrm{tot}}(0^+) = \frac{2}{9} - \frac{4}{9} = -\frac{2}{9}$) and slow large-$u$ decay $W_{23}(u) \sim -\frac{\pi}{8u}$ (reflecting short-range $s \to 0$ dipole–dipole coupling near the cavity wall, $K_{23}(s)/s \to -\frac{1}{4}$). For a hard-sphere step $h(s) = -\mathbf{1}_{s < a}$ ($a \le 2 R_0$), $T_{23}^{\mathrm{pair}} = n^2\alpha_0^2\left(\frac{a}{4 R_0} - \frac{a^3}{72 R_0^3}\right) > 0$ ($\frac{7}{18} n^2\alpha_0^2$ at $a = 2 R_0$). Note that the Fourier integral converges absolutely whenever $S(q) - 1$ decays faster than $q^{-2}$ (as for smooth compactly supported $\delta S$); otherwise the real-space integral with $K_{23}(s)/s$ applies directly.
 
-   Certified 80-dps Arb values yield `0.0912384545` at $K R_0 = 10$ (vs. asymptotic `0.09549297`) and `0.0469354673` at $K R_0 = 20$ (vs. asymptotic `0.04774648`).
+**Factorized-cavity CDOS kernel ($\Delta > 0$, $\delta = \Delta/R_0$).** Writing $\mathbf{1}_{|\mathbf{r}_n - \mathbf{r}_1| > R_0} = 1 - \mathbf{1}_{B_{R_0}(\mathbf{r}_1)}$ (the $1$ drops out since $\int_{\mathbb{R}^3} h(\mathbf{s})\mathbf{g}(\mathbf{s})\, d^3 s = 0$ by isotropy and tracelessness) and applying Parseval's theorem gives $W_{\mathrm{CDOS}}^{\mathrm{fact}}(u; \delta) = W_1(u) j_0(u\delta) + W_{23}^{\mathrm{fact}}(u; \delta)$, where (with $I_2(x) = \frac{5}{8} - \frac{3}{8}x^2 + \frac{3(1-x^2)^2}{16x}\ln\left|\frac{1+x}{1-x}\right|$, $I_2(1) = \frac{1}{4}$, and the exact lens-overlap integral $\int_0^\infty j_1(p)^2 j_0(p\delta)\, dp = \frac{\pi}{6}(1 - \frac{3\delta}{4} + \frac{\delta^3}{16})_+$):
 
-3. **Hard-cavity algebraic resolution vs. exact blind wavenumbers.** For a sharp exclusion boundary $r = R_0$, $W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; R_0) \sim 2\cos^2(q R_0)/(q R_0)^4$, giving algebraic SNR-limited resolution $q_{\max} \sim R_0^{-1} \mathrm{SNR}^{1/4}$ (contrasting sharply with the logarithmic planar standoff ceiling of Theorem 1(c)). However, $W_{\mathrm{LDOS}}^{\mathrm{qs}}$ vanishes identically at the positive roots $u_m = q_m R_0$ of $\tan u = u$, which are **exact blind wavenumbers** of the cavity. The first five roots certified via 80-dps Arb bisection (and verified to nullify full-wave $F_\parallel$ to $< 10^{-12}$) are:
+$$
+W_{23}^{\mathrm{fact}}(u; \delta) = -\frac{8}{3\pi}\left[\frac{\pi}{6}\!\left(1 - \frac{3\delta}{4} + \frac{\delta^3}{16}\right)_+ + \int_0^\infty j_1(p)^2 j_0(p\delta)\,\bigl(I_2(u/p) - 1\bigr)\, dp\right].
+$$
+
+At $\delta = 0$, this Fourier representation agrees with the exact closed form $W_{23}(u)$ across $u \in \{0.5, 1, 2, 4, 6\}$ to `2.083e-07` (`< 1e-6`). *(For polarized probes aligned parallel or perpendicular to $\boldsymbol{\Delta}$, the $T_1$-only angular factor $2 j_0(u\delta)$ becomes $2 j_0 - 2 j_2$ and $2 j_0 + j_2$, respectively; verified to $< 10^{-50}$.)*
+
+**Audit of revision-0 corollaries and $W_1$-only scope:**
+
+1. *Exact $W_1$ antiderivative & Poisson self term (unchanged, exact):* SymPy FTC confirms $\int_0^x j_1(u)^2\, du = \frac{\operatorname{Si}(2x)}{3} + \frac{x^2(\cos 2x - 3) + 2x\sin 2x + \cos 2x - 1}{6x^3} \to \frac{\pi}{6}$, giving the $n = m$ self term $\frac{n\alpha_0^2}{6\pi R_0^3}$.
+2. *Hyperuniform suppression ($T_1$-only!):* For $S(q) = \mathbf{1}_{q > K}$, the $T_1$-only ratio $1 - \frac{6}{\pi}\int_0^{K R_0} j_1(u)^2\, du \sim \frac{3}{\pi K R_0}$ equals `0.0912384545` at $K R_0 = 10$ (`0.0469354673` at $K R_0 = 20$). This applies **strictly to the single-scattering $T_1$ term alone**: $W_{23}(u) \sim -\pi/(8u)$ does not decay as $u^{-4}$, and an idealized step $S(q) = \mathbf{1}_{q > K}$ violates $g_2(0) \ge 0$ once $K^3 > 6\pi^2 n$.
+3. *Roots $\tan u_m = u_m$ (zeros of $W_1$ and $F_\parallel$ only, NOT of $W_{\mathrm{LDOS}}^{\mathrm{tot}}$!):* The five certified 80-dps Arb roots nullify $W_1(u)$ and full-wave $F_\parallel(u_m/R_0; k_0, R_0)$ (`< 1e-12`), but $W_{\mathrm{LDOS}}^{\mathrm{tot}}(u_1) = W_{23}(u_1) = -0.0875851928 \neq 0$, and $W_{\mathrm{LDOS}}^{\mathrm{tot}}(u) < 0$ strictly across $(0, 30]$:
 
    | $m$ | Certified 80-dps enclosure $[u_m^{\mathrm{lo}}, u_m^{\mathrm{hi}}]$ |
    | --- | --- |
@@ -256,9 +284,9 @@ Three exact corollaries follow:
    | $4$ | `[14.0661939128313735, 14.0661939128315735]` |
    | $5$ | `[17.2207552719306687, 17.2207552719308687]` |
 
-*(Note: finite scatterer-radius/smooth exclusion boundaries replace the algebraic $(q R_0)^{-4}$ envelope with super-algebraic or exponential decay, and at finite $k_0 R_0$, the retarded $\tilde{g}_0$ term in $F_\perp$ lifts the exact zero at $u_m$ to an $O((k_0 R_0)^2)$ floor while $F_\parallel(q_m)$ remains strictly zero.)*
+4. *Audit of the revision-0 bump pair:* With $T_2 + T_3$ restored, the old $W_1$-only pair ($A_2^{\mathrm{old}} = 0.5875736362$) shifts the full $O(\alpha_0^2)$ mean LDOS by $\delta T_{23} = -0.0546979126\,\frac{n\alpha_0^2}{2\pi^2 R_0^3}$ ($\approx -0.055$, matching Fourier-space `W23` and real-space `K23(s)/s` integration to `1.631e-11`), confirming the reviewer's finding.
 
-### 2(e) Explicit Realizable Non-Identifiability Pair Separating Far-Field, Mean LDOS, and CDOS
+### 2(e) Redone Smooth $C^\infty$-Bump Non-Identifiability Pair for the Full $O(\alpha_0^2)$ Kernel
 
 Let $\psi(t) = e^{-1/(1-t^2)}$ for $|t| < 1$ and $0$ otherwise. Setting $R_0 = 1$, $n = 1$, $q_1 = 4.0$, $q_2 = 6.0$, $w = 0.5$, define
 
@@ -266,14 +294,16 @@ $$
 S_1(q) = 1 + \varepsilon\left[A_1 \psi\!\left(\frac{q - q_1}{w}\right) - A_2 \psi\!\left(\frac{q - q_2}{w}\right)\right], \qquad S_2(q) \equiv 1,
 $$
 
-with $A_1 = 1$, $A_2 = M_1/M_2 = 0.5875736362$ (where $M_k = \int_{q_k - w}^{q_k + w} q^2 \psi((q-q_k)/w) W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; 1)\, dq$), and $\varepsilon = \frac{1}{2} e / \max(A_1, A_2)$. Then:
+now matched to the **full** $O(\alpha_0^2)$ mean-LDOS kernel $W_{\mathrm{LDOS}}^{\mathrm{tot}}(u) = W_1(u) + W_{23}(u)$: $A_1 = 1$, $A_2 = M_1^{\mathrm{tot}}/M_2^{\mathrm{tot}} = 0.6664001334$ (where $M_k^{\mathrm{tot}} = \int_{q_k-w}^{q_k+w} q^2 \psi((q-q_k)/w)\, W_{\mathrm{LDOS}}^{\mathrm{tot}}(q)\, dq$), and $\varepsilon = \frac{1}{2} e / \max(A_1, A_2)$. In units of $n\alpha_0^2 / (2\pi^2 R_0^3)$:
 
-1. **Far-field invisibility:** $S_1(q) \equiv S_2(q) = 1$ identically on $[0, 3.5]$, which contains the entire single-scattering extinction/transport band $[0, 2 k_0]$ for all $k_0 R_0 \le 1.75$ (Riboli et al. 2017 Eq. (S1)).
-2. **Positivity ($S_1 \ge 0$ and $g_2 \ge 0$):** On $[0, 8]$, $\min_q S_1(q) = 0.7062 > 0$, and the exact triangle bound $|h_1(r)| \le (2\pi^2 n)^{-1} \int_0^\infty q^2 |S_1(q) - 1|\, dq = 0.5688587235 < 1$ guarantees $g_{2,1}(r) = 1 + h_1(r) \ge 0.4311412765 > 0$ for all $r \ge 0$.
-3. **Single-point mean LDOS invisibility:** By construction, $\int_0^\infty q^2 [S_1(q) - S_2(q)] W_{\mathrm{LDOS}}^{\mathrm{qs}}(q; 1)\, dq = 0$ to $< 10^{-50}$.
-4. **Two-point CDOS separation:** Evaluating the spherical Hankel transform at $\Delta > 0$ yields a clean sign-changing separation: $\delta\mathrm{CDOS}(0.5) = +0.0042049932$ and $\delta\mathrm{CDOS}(1.0) = -0.0011510284$ (in units of $n\alpha_0^2 / (2\pi^2 R_0^3)$).
+1. **Far-field transport invisibility:** $S_1(q) \equiv S_2(q) = 1$ identically on $[0, 3.5]$, covering $[0, 2 k_0]$ for all $k_0 R_0 \le 1.75$ (in the quasistatic regime $k_0 R_0 \ll 1$, finite-$k_0$ corrections are $O((k_0 R_0)^2)$ because $h_1$ is Schwartz).
+2. **Necessary positivity conditions ($S_1 \ge 0$ and $g_2 \ge 0$):** On $[0, 8]$, $\min_q S_1(q) = 0.6668 > 0$, and $|h_1(r)| \le (2\pi^2 n)^{-1}\int_0^\infty q^2 |S_1(q) - 1|\, dq = 0.6122830408 < 1$ implies $g_{2,1}(r) = 1 + h_1(r) \ge 0.3877169592 > 0$ for all $r \ge 0$. *(Necessary conditions only; full canonical point-process realizability remains open.)*
+3. **Full $O(\alpha_0^2)$ single-point mean-LDOS invisibility ($\Delta = 0$):** $\delta T_1(0) = -0.0012915123$ and $\delta T_{23}(0) = +0.0012915123$ cancel identically: $\delta T_1(0) + \delta T_{23}(0) = 0$ to `< 1e-50`. (The $n = m$ self term and coherent $g_2 = 1$ contribution are independent of $h$ and cancel identically.)
+4. **Full $O(\alpha_0^2)$ two-point CDOS separation ($\Delta > 0$):**
+   - *Factorized cavity ($\Omega_1 = B_{R_0}(\mathbf{r}_1)^c, \Omega_2 = B_{R_0}(\mathbf{r}_2)^c$):* The Fourier evaluator passes the $\Delta = 0$ self-check (`1.656e-06`) and separates $S_1$ from $S_2$ with sign changes across $\delta = 0.5, 1.0, 2.0, 2.5$: $\delta\mathrm{CDOS}^{\mathrm{fact}}(0.5) = -0.03037789$, $\delta\mathrm{CDOS}^{\mathrm{fact}}(1.0) = -0.00655858$, $\delta\mathrm{CDOS}^{\mathrm{fact}}(2.0) = +0.00509241$, $\delta\mathrm{CDOS}^{\mathrm{fact}}(2.5) = -0.00181190$.
+   - *Disjoint double-ball cavity ($\Omega = \mathbb{R}^3 \setminus (B_{R_0}(\mathbf{r}_1) \cup B_{R_0}(\mathbf{r}_2))$, $\Delta \ge 2 R_0$):* In the quasistatic window $R_0 \ll \Delta \ll k_0^{-1}$, $T_1^{\mathrm{db}}(\Delta) \to 0$ (since $h_1$ is Schwartz) while $T_2^{\mathrm{db}}(\Delta) \to T_2(0)$ and $T_3^{\mathrm{db}}(\Delta) \to T_3(0)$ (error $O((R_0/\Delta)^3, (k_0\Delta)^2)$), so $\delta\mathrm{CDOS}^{\mathrm{db}}(\Delta) \to \delta T_{23}(0) = -\delta T_1(0) = +0.0012915123 \neq 0$ (modulated by $\operatorname{sinc}(k_0\Delta)$ at finite $k_0\Delta$, verified to `9.049e-05` at $k_0 = 0.02, \Delta = 50$).
 
-This demonstrates a strict hierarchy of structural information: **far-field transport ($\ell_s, \ell^*$, $q \le 2 k_0$) $\subsetneq$ single-point mean LDOS (one linear functional over all $q$) $\subsetneq$ distance-resolved two-point CDOS (full spherical Hankel transform of $S(q) W_{\mathrm{LDOS}}^{\mathrm{qs}}(q)$, invertible away from $u_m$)**.
+**What this does and does not imply.** Far-field transport ($\ell_s, \ell^*$ as functions of $k_0$, or angular scattering) probes $S(q)$ over the band $q \le 2 k_0$; single-point mean LDOS at a single frequency provides **one scalar linear functional** of $S(q) - 1$ over all $q \in (0, \infty)$ and **cannot** fix $S(q)$ on $q \le 2 k_0$ (so neither observable contains the other). The witness $(S_1, S_2)$ shows only that distance-resolved two-point CDOS (a one-parameter family of functionals indexed by $\Delta > 0$) separates pairs indistinguishable by both $q \le 2 k_0$ transport and single-frequency mean LDOS at $\Delta = 0$. *(Revision-1 correction: The false claim that far-field information is contained in the single mean-LDOS value has been removed.)*
 
 ---
 
@@ -327,7 +357,7 @@ Every equation below was read directly from the downloaded open-access arXiv HTM
 
 ## Reproducibility & Adversarial Verification
 
-All results above are verified deterministically by `PYTHONDONTWRITEBYTECODE=1 bash verify.sh` (using Python 3.13, `python-flint 0.9.0`, `mpmath 1.4.1`, `sympy 1.14.0`, `numpy 2.5.4`, `scipy 1.18.1`), producing byte-identical output across repeated runs and a fresh remote clone (`check_output.txt`, `summary.json`, `data/certificates.json`), and audited by `python3 -B tamper_test.py` (`16/16` rejected with exact expected error substrings covering corrupted rational determinants, condition-number inflation, Lambert-$W$ bounds, 1st-Born coefficients, blind roots, hyperuniform tail, bump amplitude, Leseur Eqs. (31)/FWHM/ball-average, de Sousa $k\ell_{\mathrm{tr}}$, active non-PSD media, 3-point CDOS triangle violation, negative $S(q)$, and manifest SHA-256 mismatch).
+All results above are verified deterministically by `PYTHONDONTWRITEBYTECODE=1 bash verify.sh` (using Python 3.13, `python-flint 0.9.0`, `mpmath 1.4.1`, `sympy 1.14.0`, `numpy 2.5.4`, `scipy 1.18.1`), producing byte-identical output across repeated runs and a fresh remote clone (`check_output.txt`, `summary.json`, `data/certificates.json`), and audited by `python3 -B tamper_test.py` (`19/19` rejected with exact expected error substrings covering corrupted rational determinants, Gram condition-number inflation, missing $\sqrt{\cdot}$ on the $q$-space data-inversion amplification, Lambert-$W$ bounds, 1st-Born coefficients, dropped $W_{23}(0^+) = -4/9$, claimed zero $T_2+T_3$ shift for the revision-0 bump pair, blind roots, $T_1$-only hyperuniform tail, revision-0 bump amplitude, Leseur Eqs. (31)/FWHM/ball-average, de Sousa $k\ell_{\mathrm{tr}}$, active non-PSD media, 3-point CDOS triangle violation, negative $S(q)$, and manifest SHA-256 mismatch).
 
 ## Verified References
 

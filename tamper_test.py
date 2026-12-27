@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""16/16 adversarial tamper suite for PC-1236 verifier and manifest.
+"""19/19 adversarial tamper suite for PC-1236 verifier and manifest.
 
 Each test mutates a single certificate, physical hypothesis, or archived file
 copy and asserts BOTH failure AND an exact expected error substring.
@@ -77,19 +77,19 @@ def main() -> None:
         V.run_verification(c)
     expect_err("06_blind_root_u1", t06, "Blind root u_1 escaped certified interval")
 
-    # 7. Corrupt stealthy hyperuniform suppression at K*R0 = 10
+    # 7. Corrupt T1-only stealthy hyperuniform suppression at K*R0 = 10
     def t07():
         c = copy.deepcopy(certs)
-        c["thm2_hyperuniform_K10"] = "0.05"
+        c["thm2_hyperuniform_T1only_K10"] = "0.05"
         V.run_verification(c)
-    expect_err("07_hyperuniform_K10", t07, "thm2_hyperuniform_K10 mismatch")
+    expect_err("07_hyperuniform_T1only_K10", t07, "thm2_hyperuniform_T1only_K10 mismatch")
 
-    # 8. Corrupt smooth-bump non-identifiability amplitude A2
+    # 8. Substitute revision-0 W_1-only bump amplitude A2 (omitting 2 Re p0 . p^(2))
     def t08():
         c = copy.deepcopy(certs)
-        c["thm2_bump_A2"] = "0.60"
+        c["thm2_bump_A2"] = "0.5875736362"
         V.run_verification(c)
-    expect_err("08_bump_A2", t08, "thm2_bump_A2 mismatch")
+    expect_err("08_bump_A2_rev0", t08, "thm2_bump_A2 mismatch")
 
     # 9. Corrupt Leseur Eq. (31) discrepancy ratio ("pi" -> "1")
     def t09():
@@ -149,7 +149,29 @@ def main() -> None:
             raise ValueError("Manifest SHA-256 mismatch for missing manifest")
     expect_err("16_manifest_sha256", t16, "Manifest SHA-256 mismatch")
 
-    print("TAMPER_TESTS_REJECTED=16/16")
+    # 17. Substitute Gram condition number 4.95e8 as q-space data-inversion amplification (missing sqrt!)
+    def t17():
+        c = copy.deepcopy(certs)
+        c["thm1_laplace_amp_N6_lo"] = "4.0e8"
+        c["thm1_laplace_amp_N6_hi"] = "6.0e8"
+        V.run_verification(c)
+    expect_err("17_laplace_amp_missing_sqrt", t17, "thm1_laplace_amp_N6 out of range")
+
+    # 18. Drop 2 Re p0 . p^(2) kernel limit W_23(0+) = -4/9 -> 0/1
+    def t18():
+        c = copy.deepcopy(certs)
+        c["thm2_W23_zero"] = "0/1"
+        V.run_verification(c)
+    expect_err("18_W23_zero_dropped", t18, "thm2_W23_zero mismatch")
+
+    # 19. Falsely claim revision-0 S1/S2 pair has zero T_2 + T_3 mean-LDOS shift
+    def t19():
+        c = copy.deepcopy(certs)
+        c["thm2_old_pair_dT23"] = "0.0"
+        V.run_verification(c)
+    expect_err("19_old_pair_dT23_zero", t19, "thm2_old_pair_dT23 mismatch")
+
+    print("TAMPER_TESTS_REJECTED=19/19")
 
 
 if __name__ == "__main__":

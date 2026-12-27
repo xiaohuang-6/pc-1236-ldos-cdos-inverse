@@ -287,6 +287,117 @@ def bump_l1_mp(qk: mp.mpf, w: mp.mpf) -> mp.mpf:
     return mp.quad(lambda t: w * ((qk + w * t) ** 2) * smooth_bump_psi(t), [-1, 1])
 
 
+def W23_closed_mp(u: mp.mpf) -> mp.mpf:
+    """Exact closed-form source-doubly-scattered kernel W_23(u; R0=1) for LDOS (Delta=0).
+
+    Includes both 2 Re(p0 . p^(2)) interference terms (T2 + T3) in the hole-correction
+    quasistatic expansion, matching int_0^2 (s^2-6)/24 j0(us) ds - int_2^inf 4/(3s^4) j0(us) ds.
+    """
+    two_u = 2 * u
+    si_tail = mp.si(two_u) - mp.pi / 2
+    c2 = mp.cos(two_u)
+    s2 = mp.sin(two_u)
+    return (
+        (u**3 / 18 - 1 / (4 * u)) * si_tail
+        + (u**2 / 36 - mp.mpf(1) / 72 - 1 / (12 * u**2)) * c2
+        + (u / 72 - 1 / (48 * u) + 1 / (24 * u**3)) * s2
+        - mp.pi / (8 * u)
+    )
+
+
+def K23_realspace(s: float) -> float:
+    """Exact radial kernel K_23(s) = int_{max(1,s-1)}^{s+1} c_max(1-c_max^2)/r dr (R0=1)."""
+    if s <= 0.0:
+        raise ValueError(f"Non-positive separation s={s} in K23_realspace")
+    if s <= 2.0:
+        return s * (s * s - 6.0) / 24.0
+    return -4.0 / (3.0 * s**3)
+
+
+def I2_minus_1_np(pv: np.ndarray, uv: float) -> np.ndarray:
+    """Exact I_2(u/p) - 1 = (1/2) int_{-1}^1 P_2(p_hat . (p-u)_hat) dmu - 1."""
+    x = uv / pv
+    out = np.empty_like(x, dtype=float)
+    near = np.abs(x - 1.0) < 1e-8
+    xf = x[~near]
+    out[~near] = (
+        -0.375 * (1.0 + xf * xf)
+        + 0.1875 * ((1.0 - xf * xf) ** 2) / xf * np.log(np.abs((1.0 + xf) / (1.0 - xf)))
+    )
+    out[near] = -0.75
+    return out
+
+
+def lens_overlap_int(delta: float) -> float:
+    """Exact int_0^inf j1(p)^2 j0(p*delta) dp = (pi/6)*(1 - 3*delta/4 + delta^3/16)_+."""
+    if delta < 0.0:
+        raise ValueError(f"Negative separation delta={delta}")
+    if delta >= 2.0:
+        return 0.0
+    return (np.pi / 6.0) * (1.0 - 0.75 * delta + (delta**3) / 16.0)
+
+
+def j1_over_u_np(t: np.ndarray) -> np.ndarray:
+    return (np.sin(t) - t * np.cos(t)) / (t**3)
+
+
+_GL96_X, _GL96_W = np.polynomial.legendre.leggauss(96)
+_GL48_X, _GL48_W = np.polynomial.legendre.leggauss(48)
+_GL48_PSI = np.exp(-1.0 / (1.0 - _GL48_X * _GL48_X))
+
+
+def W23_fourier_np(uv: float, delta: float) -> float:
+    """Factorized-cavity Fourier integral for W_23(u; delta) using lens-overlap subtraction."""
+    s = 0.5 * (_GL96_X + 1.0)
+    ds = 0.5 * _GL96_W
+
+    def seg(a: float, b: float, mode: str) -> float:
+        if mode == "lo":
+            pv = a + (b - a) * (s**3)
+            dp = (b - a) * 3.0 * (s**2) * ds
+        elif mode == "hi":
+            pv = b - (b - a) * (s**3)
+            dp = (b - a) * 3.0 * (s**2) * ds
+        else:
+            pv = a + (b - a) * s
+            dp = (b - a) * ds
+        j0 = np.sinc(pv * delta / np.pi) if delta > 0.0 else np.ones_like(pv)
+        return float(np.sum(dp * (pv**2) * (j1_over_u_np(pv) ** 2) * j0 * I2_minus_1_np(pv, uv)))
+
+    tot = seg(0.0, uv, "hi")
+    pts = [uv, uv + 2.0, uv + 6.0, uv + 14.0, uv + 30.0, uv + 70.0, uv + 150.0, uv + 350.0, uv + 800.0]
+    tot += seg(pts[0], pts[1], "lo")
+    for a, b in zip(pts[1:-1], pts[2:]):
+        tot += seg(a, b, "lin")
+    if delta == 0.0:
+        tot += -(uv * uv) / (15.0 * pts[-1] ** 3)
+    return -(8.0 / (3.0 * np.pi)) * (lens_overlap_int(delta) + tot)
+
+
+def bump_w23_mp(qk: mp.mpf, w: mp.mpf) -> mp.mpf:
+    """Compute int_{qk-w}^{qk+w} q^2 psi((q-qk)/w) W_23(q; R0=1, Delta=0) dq."""
+    def f(t):
+        q = qk + w * t
+        return w * q * q * smooth_bump_psi(t) * W23_closed_mp(q)
+    return mp.quad(f, [-1, 1])
+
+
+def bump_total_mp(qk: mp.mpf, w: mp.mpf) -> mp.mpf:
+    """Compute int_{qk-w}^{qk+w} q^2 psi((q-qk)/w) [W_1(q) + W_23(q)] dq."""
+    def f(t):
+        q = qk + w * t
+        return w * q * q * smooth_bump_psi(t) * (2 * (j1_over_u_mp(q) ** 2) + W23_closed_mp(q))
+    return mp.quad(f, [-1, 1])
+
+
+def bump_fact_cdos_np(qk: float, w: float, delta: float) -> float:
+    """Factorized-cavity full O(alpha_0^2) CDOS bump integral at separation delta."""
+    qv = qk + w * _GL48_X
+    j0 = np.sinc(qv * delta / np.pi) if delta > 0.0 else np.ones_like(qv)
+    wv = 2.0 * (j1_over_u_np(qv) ** 2) * j0 + np.array([W23_fourier_np(float(q), delta) for q in qv])
+    return float(np.sum(_GL48_W * w * qv * qv * _GL48_PSI * wv))
+
+
 def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, Any], list[str]]:
     """Run all Theorem 1–4 derivations and verify against certificates if supplied."""
     flint.ctx.dps = FLINT_DPS
@@ -340,15 +451,16 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
             if det_strs[str(N)] != exp_s:
                 raise ValueError(f"thm1_cauchy_det[{N}] mismatch: got {det_strs[str(N)]}, cert {exp_s}")
 
-    # 80-dps Arb condition number kappa_2 = lambda_max / lambda_min of G_6
+    # 80-dps Arb condition number kappa_2(G_6) = kappa_2(A A^*) and data-inversion amplification sqrt(kappa_2(G_6))
     zs6 = [flint.arb(1) / 10 + flint.arb(i) / 20 for i in range(6)]
     G6_mp = mp.matrix([[mp.mpf(1) / (2 * (mp.mpf(1) / 10 + mp.mpf(i) / 20 + mp.mpf(1) / 10 + mp.mpf(j) / 20))
                         for j in range(6)] for i in range(6)])
     mp_old = mp.mp.dps
     mp.mp.dps = FLINT_DPS
     eigs6 = mp.eigsy(G6_mp, eigvals_only=True)
-    mp.mp.dps = mp_old
     cond6 = eigs6[-1] / eigs6[0]
+    amp6 = mp.sqrt(cond6)
+    mp.mp.dps = mp_old
     # Also certify det(G6) in 80-dps flint.arb matches exact rational
     G6_arb = flint.arb_mat([[flint.arb(1) / (2 * (zs6[i] + zs6[j])) for j in range(6)] for i in range(6)])
     det6_arb = G6_arb.det()
@@ -359,13 +471,31 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
         lo_c = flint.arb(certs["thm1_laplace_cond_N6_lo"])
         if not (flint.arb(mp.nstr(cond6, 40)) > lo_c):
             raise ValueError(f"thm1_laplace_cond_N6_lo failed: kappa={mp.nstr(cond6, 12)} <= {lo_c.str(12)}")
-    lines.append(f"T1b Cauchy-Gram exact Q det N=2,4,6,8 OK; N=6 kappa_2={mp.nstr(cond6, 10)}")
+        amp_lo = flint.arb(certs["thm1_laplace_amp_N6_lo"])
+        amp_hi = flint.arb(certs["thm1_laplace_amp_N6_hi"])
+        amp_a = flint.arb(mp.nstr(amp6, 40))
+        if not (amp_lo < amp_a < amp_hi):
+            raise ValueError(
+                f"thm1_laplace_amp_N6 out of range: sqrt(kappa)={mp.nstr(amp6, 12)} "
+                f"not in ({amp_lo.str(12)}, {amp_hi.str(12)})"
+            )
+    # Verify depth kernel at fixed q is strictly rank-1: exp(-2q(z+t)) = exp(-2qz)*exp(-2qt)
+    q_s, z0_s, z1_s, H_s, za, ta, t0_s, t1_s = sp.symbols("q z0 z1 H za ta t0 t1", positive=True)
+    rk1_det = sp.simplify(
+        sp.exp(-2 * q_s * (z0_s + t0_s)) * sp.exp(-2 * q_s * (z1_s + t1_s))
+        - sp.exp(-2 * q_s * (z0_s + t1_s)) * sp.exp(-2 * q_s * (z1_s + t0_s))
+    )
+    assert rk1_det == 0, "Fixed-q depth kernel is not rank-1"
+    lines.append(
+        f"T1b Cauchy-Gram exact Q det N=2,4,6,8 OK; N=6 kappa_2(AA*)={mp.nstr(cond6, 10)}, "
+        f"data-inv amp sqrt(kappa)={mp.nstr(amp6, 10)} (q-space; fixed-q depth rank-1)"
+    )
     summary["thm1_cauchy_N6_cond"] = float(mp.nstr(cond6, 12))
+    summary["thm1_cauchy_N6_amp"] = float(mp.nstr(amp6, 12))
     summary["thm1_cauchy_det_N2"] = det_strs["2"]
     summary["thm1_cauchy_det_N4"] = det_strs["4"]
 
     # Hilbert-Schmidt norm identity for finite Laplace operator (L_q f)(z) = int_0^H e^{-q(2z+2t)} f(t) dt
-    q_s, z0_s, z1_s, H_s, za, ta = sp.symbols("q z0 z1 H za ta", positive=True)
     hs_exact = sp.simplify(sp.integrate(sp.integrate(sp.exp(-2 * q_s * (za + ta)), (ta, 0, H_s)), (za, z0_s, z1_s)))
     hs_formula = (sp.exp(-2 * q_s * z0_s) - sp.exp(-2 * q_s * z1_s)) * (1 - sp.exp(-2 * q_s * H_s)) / (4 * q_s**2)
     assert sp.simplify(hs_exact - hs_formula) == 0, "Hilbert-Schmidt integral mismatch"
@@ -413,10 +543,17 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
     def born_shift(r1, r2, a_pos, a_neg):
         return (a_pos * (quasistatic_G_scalar(r1, s_pos) @ quasistatic_G_scalar(s_pos, r2))
                 + a_neg * (quasistatic_G_scalar(r1, s_neg) @ quasistatic_G_scalar(s_neg, r2)))
-    # Unmirrored vs mirrored: point LDOS diagonal (xx, yy, zz) identical, xz flips sign; off-axis CDOS zz(rL, rR) vs (rL, rR)
+    # Unmirrored vs mirrored: on symmetry plane x=0, point LDOS diagonal (xx, yy, zz) identical.
     ldos_orig = born_shift(r0_c, r0_c, float(alpha_A), float(alpha_B))
     ldos_mirr = born_shift(r0_c, r0_c, float(alpha_B), float(alpha_A))
     ldos_diag_diff = float(np.max(np.abs(np.diag(ldos_orig) - np.diag(ldos_mirr))))
+    # Off the symmetry plane, at the SAME two sites r_L and r_R used for CDOS, point LDOS already distinguishes!
+    ldos_L_orig = born_shift(rL, rL, float(alpha_A), float(alpha_B))
+    ldos_L_mirr = born_shift(rL, rL, float(alpha_B), float(alpha_A))
+    ldos_R_orig = born_shift(rR, rR, float(alpha_A), float(alpha_B))
+    ldos_swap_err = float(np.max(np.abs(np.diag(ldos_L_mirr) - np.diag(ldos_R_orig))))
+    ldos_rL_zz_sep = float(abs(ldos_L_orig[2, 2] - ldos_L_mirr[2, 2]))
+    ldos_rL_tr_sep = float(abs(np.trace(ldos_L_orig) - np.trace(ldos_L_mirr)))
     cdos_orig = born_shift(rL, rR, float(alpha_A), float(alpha_B))
     cdos_mirr = born_shift(rL, rR, float(alpha_B), float(alpha_A))
     # Exact mirror-reciprocity identity: G_mirr(rL, rR)_{xz} == -G_orig(rL, rR)_{zx}
@@ -425,9 +562,22 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
     sym_xz_mirr = float(cdos_mirr[0, 2] + cdos_mirr[2, 0])
     cdos_xz_flip = abs(sym_xz_orig + sym_xz_mirr)
     cdos_xz_mag = abs(sym_xz_orig - sym_xz_mirr)
-    assert ldos_diag_diff < 1e-15 and cdos_mr_err < 1e-15 and cdos_xz_flip < 1e-15 and cdos_xz_mag > 1e-2
-    lines.append(f"T1d parity: LDOS_diag_diff={ldos_diag_diff:.2e}, CDOS_xz_mr_err={cdos_mr_err:.2e}, CDOS_sym_xz_sep={cdos_xz_mag:.6f}")
+    assert (
+        ldos_diag_diff < 1e-15
+        and ldos_swap_err < 1e-15
+        and ldos_rL_zz_sep > 1e-2
+        and ldos_rL_tr_sep > 1e-2
+        and cdos_mr_err < 1e-15
+        and cdos_xz_flip < 1e-15
+        and cdos_xz_mag > 1e-2
+    )
+    lines.append(
+        f"T1d parity: sym-plane LDOS_diag_diff={ldos_diag_diff:.2e}, off-plane rL LDOS_zz_sep={ldos_rL_zz_sep:.6f} "
+        f"(tr_sep={ldos_rL_tr_sep:.6f}), CDOS_xz_mr_err={cdos_mr_err:.2e}, CDOS_sym_xz_sep={cdos_xz_mag:.6f}"
+    )
     summary["thm1_parity_cdos_xz_sep"] = round(cdos_xz_mag, 8)
+    summary["thm1_parity_ldos_rL_zz_sep"] = round(ldos_rL_zz_sep, 8)
+    summary["thm1_parity_ldos_rL_tr_sep"] = round(ldos_rL_tr_sep, 8)
 
     # =======================================================================
     # THEOREM 2: Born-series cancellation, exact full-wave cavity FT,
@@ -502,7 +652,8 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
     lines.append(f"T2c Full-wave cavity FT (p=0.4, 2.3; complex k0) max_err={float(max_ft_err):.3e}")
     summary["thm2_cavity_ft_max_err"] = f"{float(max_ft_err):.3e}"
 
-    # 2(d) Exact closed-form int_0^x j1(u)^2 du, hyperuniform suppression, blind roots tan(u)=u
+    # 2(d) Full O(alpha_0^2) quasistatic pair kernels: W_1 (radiative scatterer-scatterer)
+    #      AND W_23 (2 Re p0 . p^(2) source-doubly-scattered interference), plus exact identities
     u_s = sp.Symbol("u", positive=True)
     j1_s = sp.sin(u_s) / u_s**2 - sp.cos(u_s) / u_s
     F_j1_sym = sp.Si(2 * u_s) / 3 + (u_s**2 * (sp.cos(2 * u_s) - 3) + 2 * u_s * sp.sin(2 * u_s) + sp.cos(2 * u_s) - 1) / (6 * u_s**3)
@@ -510,24 +661,116 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
     assert sp.limit(F_j1_sym, u_s, 0) == 0, "j1^2 antiderivative at 0 nonzero"
     assert sp.simplify(sp.limit(F_j1_sym, u_s, sp.oo) - sp.pi / 6) == 0, "j1^2 limit at inf != pi/6"
 
+    # Pointwise full-wave verification that Im[G0(r1,rn) G0(rn,rm) G0(rm,r1)] == T1 + T2 + T3 in quasistatic limit
+    def _G0_mp(rv: list[mp.mpf], k0v: mp.mpf) -> mp.matrix:
+        rn = mp.sqrt(sum(c * c for c in rv))
+        rh = [c / rn for c in rv]
+        xv = k0v * rn
+        av = 1 + (mp.j * xv - 1) / (xv * xv)
+        bv = (3 - 3 * mp.j * xv - xv * xv) / (xv * xv)
+        pref = mp.exp(mp.j * xv) / (4 * mp.pi * rn)
+        M = mp.zeros(3)
+        for ii in range(3):
+            for jj in range(3):
+                M[ii, jj] = pref * (av * (1 if ii == jj else 0) + bv * rh[ii] * rh[jj])
+        return M
+
+    def _gqs_mp(rv: list[mp.mpf]) -> mp.matrix:
+        rn = mp.sqrt(sum(c * c for c in rv))
+        rh = [c / rn for c in rv]
+        M = mp.zeros(3)
+        for ii in range(3):
+            for jj in range(3):
+                M[ii, jj] = (3 * rh[ii] * rh[jj] - (1 if ii == jj else 0)) / (4 * mp.pi * rn**3)
+        return M
+
+    r1_pt = [mp.mpf(0), mp.mpf(0), mp.mpf(0)]
+    rm_pt = [mp.mpf(0), mp.mpf(0), mp.mpf("1.3")]
+    rn_pt = [mp.mpf("0.5"), mp.mpf("0.2"), mp.mpf("1.0")]
+    k0_qs = mp.mpf("1e-6")
+    M_ggg = (
+        _G0_mp([r1_pt[i] - rn_pt[i] for i in range(3)], k0_qs)
+        * _G0_mp([rn_pt[i] - rm_pt[i] for i in range(3)], k0_qs)
+        * _G0_mp([rm_pt[i] - r1_pt[i] for i in range(3)], k0_qs)
+    )
+    full_ggg = (6 * mp.pi / k0_qs) * (k0_qs**4 / 3) * sum(M_ggg[i, i].imag for i in range(3))
+    g1n_m = _gqs_mp([r1_pt[i] - rn_pt[i] for i in range(3)])
+    gnm_m = _gqs_mp([rn_pt[i] - rm_pt[i] for i in range(3)])
+    gm1_m = _gqs_mp([rm_pt[i] - r1_pt[i] for i in range(3)])
+    t1_pt = sum((g1n_m * gm1_m)[i, i] for i in range(3)) / 3
+    t2_pt = sum((gnm_m * gm1_m)[i, i] for i in range(3)) / 3
+    t3_pt = sum((g1n_m * gnm_m)[i, i] for i in range(3)) / 3
+    imggg_qs_err = abs(full_ggg - (t1_pt + t2_pt + t3_pt))
+    assert imggg_qs_err < mp.mpf("1e-14"), f"Im(GGG) quasistatic split mismatch: {imggg_qs_err}"
+
+    # SymPy exact radial kernel K_23(s) and closed-form W_23(u; Delta=0)
+    r_sym, s_sym, a_sym2 = sp.symbols("r s a", positive=True)
+    cm_sym = (1 - r_sym**2 - s_sym**2) / (2 * r_sym * s_sym)
+    anti_k23 = sp.integrate(cm_sym * (1 - cm_sym**2) / r_sym, r_sym)
+    k23_small_s = sp.simplify(anti_k23.subs(r_sym, s_sym + 1) - anti_k23.subs(r_sym, 1))
+    k23_large_s = sp.simplify(anti_k23.subs(r_sym, s_sym + 1) - anti_k23.subs(r_sym, s_sym - 1))
+    assert sp.simplify(k23_small_s - s_sym * (s_sym**2 - 6) / 24) == 0
+    assert sp.simplify(k23_large_s - (-sp.Rational(4, 3) / s_sym**3)) == 0
+    assert sp.simplify(k23_small_s.subs(s_sym, 2) - sp.Rational(-1, 6)) == 0
+    assert sp.simplify(k23_large_s.subs(s_sym, 2) - sp.Rational(-1, 6)) == 0
+    W23_sym = (
+        (u_s**3 / 18 - 1 / (4 * u_s)) * (sp.Si(2 * u_s) - sp.pi / 2)
+        + (u_s**2 / 36 - sp.Rational(1, 72) - 1 / (12 * u_s**2)) * sp.cos(2 * u_s)
+        + (u_s / 72 - 1 / (48 * u_s) + 1 / (24 * u_s**3)) * sp.sin(2 * u_s)
+        - sp.pi / (8 * u_s)
+    )
+    W23_int_s = sp.integrate((s_sym**2 - 6) / 24 * sp.sin(u_s * s_sym) / (u_s * s_sym), (s_sym, 0, 2)) + sp.integrate(
+        -sp.Rational(4, 3) / s_sym**4 * sp.sin(u_s * s_sym) / (u_s * s_sym), (s_sym, 2, sp.oo)
+    )
+    assert sp.simplify(W23_sym - W23_int_s) == 0, "W_23(u) closed-form mismatch"
+    w23_zero = sp.limit(W23_sym, u_s, 0)
+    assert w23_zero == sp.Rational(-4, 9), f"W_23(0+)={w23_zero} != -4/9"
+    if certs is not None:
+        if f"{w23_zero.p}/{w23_zero.q}" != certs["thm2_W23_zero"]:
+            raise ValueError(f"thm2_W23_zero mismatch: got {w23_zero.p}/{w23_zero.q}, cert {certs['thm2_W23_zero']}")
+    # Hard-sphere pair T_23(a) for h(s) = -1_{s < a}
+    hs_t23_le2 = sp.simplify(sp.integrate(-k23_small_s / s_sym, (s_sym, 0, a_sym2)))
+    assert sp.simplify(hs_t23_le2 - (a_sym2 / 4 - a_sym2**3 / 72)) == 0
+    assert hs_t23_le2.subs(a_sym2, 2) == sp.Rational(7, 18)
+    # Verify exact I_2(x) formula against numerical integral at x = u/p = 4, 0.4
+    p_sym, mu_sym = sp.symbols("p mu", positive=True)
+    for pv_t, uv_t in [(mp.mpf("0.5"), mp.mpf("2.0")), (mp.mpf("5.0"), mp.mpf("2.0"))]:
+        i2_num = mp.mpf("0.5") * mp.quad(
+            lambda m: mp.mpf("0.5") * (3 * (pv_t - uv_t * m) ** 2 / (pv_t**2 + uv_t**2 - 2 * pv_t * uv_t * m) - 1),
+            [-1, 1],
+        )
+        i2_ex = 1 + float(I2_minus_1_np(np.array([float(pv_t)]), float(uv_t))[0])
+        assert abs(float(i2_num) - i2_ex) < 1e-13, f"I2 mismatch at p={pv_t}, u={uv_t}"
+
+    # Verify Fourier-space W23_fourier_np(u, 0) against exact W23_closed_mp(u) and asymptotic -pi/(8u)
+    w23_ft_err = 0.0
+    for uv_s in [0.5, 1.0, 2.0, 4.0, 6.0]:
+        w23_ft_err = max(w23_ft_err, abs(W23_fourier_np(uv_s, 0.0) - float(W23_closed_mp(mp.mpf(str(uv_s))))))
+    assert w23_ft_err < 1e-6, f"W23 Fourier vs closed-form mismatch: {w23_ft_err}"
+    asym_err = abs(float(mp.mpf(200) * W23_closed_mp(mp.mpf(200)) + mp.pi / 8))
+    assert asym_err < 1e-5, f"W23 large-u asymptotic mismatch: {asym_err}"
+    # Verify W_tot(u) = W_1(u) + W_23(u) < 0 strictly on [0.05, 30.0]
+    w_tot_vals = [float(2 * (j1_over_u_mp(mp.mpf(str(x))) ** 2) + W23_closed_mp(mp.mpf(str(x)))) for x in np.linspace(0.05, 30.0, 300)]
+    assert max(w_tot_vals) < -0.01, f"W_tot unexpectedly non-negative: {max(w_tot_vals)}"
+
+    # T1-only hyperuniform suppression (strictly for single-scattering radiative term W_1, NOT full W_tot)
     hu_vals: dict[str, float] = {}
     for K_s in ["2", "5", "10", "20"]:
         Ka = flint.arb(K_s)
         tail = 1 - (flint.arb(6) / flint.arb.pi()) * check_cavity_integral_j1sq_closed(Ka)
         hu_vals[K_s] = float(tail.mid().str(12, radius=False))
     if certs is not None:
-        exp_hu = flint.arb(certs["thm2_hyperuniform_K10"])
+        exp_hu = flint.arb(certs["thm2_hyperuniform_T1only_K10"])
         got_hu = flint.arb(str(hu_vals["10"]))
         if abs(got_hu - exp_hu) > flint.arb("1e-9"):
-            raise ValueError(f"thm2_hyperuniform_K10 mismatch: got {hu_vals['10']}, cert {certs['thm2_hyperuniform_K10']}")
+            raise ValueError(f"thm2_hyperuniform_T1only_K10 mismatch: got {hu_vals['10']}, cert {certs['thm2_hyperuniform_T1only_K10']}")
 
-    # First 5 positive roots of tan(u) = u certified via 80-dps Arb bisection
+    # First 5 positive roots of tan(u) = u certified via 80-dps Arb bisection (zeros of W_1 and full-wave F_par, NOT W_tot!)
     blind_roots: list[str] = []
     pi_a = flint.arb.pi()
     for m in range(1, 6):
         lo = flint.arb(m) * pi_a + flint.arb("1.0")
         hi = (flint.arb(m) + flint.arb("0.5")) * pi_a - flint.arb("0.01")
-        # Wait: tan(u) - u is strictly increasing on (m*pi, (m+0.5)*pi)
         ra, rb = arb_bracket_root(lambda t: t.tan() - t, lo, hi, iters=260)
         mid_s = ((ra + rb) / 2).mid().str(16, radius=False)
         blind_roots.append(mid_s)
@@ -535,11 +778,12 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
             clo, chi = flint.arb(certs["thm2_blind_roots_u"][m - 1][0]), flint.arb(certs["thm2_blind_roots_u"][m - 1][1])
             if not (clo <= ra and rb <= chi):
                 raise ValueError(f"Blind root u_{m} escaped certified interval [{clo.str(14)}, {chi.str(14)}]")
-        # Also verify exact full-wave F_par vanishes at u_m / R0!
         fp_m, fz_m = exact_cavity_FT(mp.mpf(mid_s) / R0c, k0c, R0c)
         assert abs(fz_m) < mp.mpf("1e-12"), f"F_par nonzero at blind root u_{m}: {fz_m}"
+    wtot_u1 = float(2 * (j1_over_u_mp(mp.mpf(blind_roots[0])) ** 2) + W23_closed_mp(mp.mpf(blind_roots[0])))
+    assert abs(wtot_u1) > 0.08, f"W_tot unexpectedly small at u_1: {wtot_u1}"
 
-    # Verify projected 3D CDOS angular identities (longitudinal 2j0 - 2j2, transverse 2j0 + j2)
+    # Verify W_1-only projected 3D CDOS angular identities (longitudinal 2j0 - 2j2, transverse 2j0 + j2)
     qv, Dv = mp.mpf("1.7"), mp.mpf("0.9")
     uD = qv * Dv
     j0D = mp.sin(uD) / uD
@@ -548,45 +792,121 @@ def compute_summary_and_verify(certs: dict[str, Any] | None) -> tuple[dict[str, 
     ang_t = mp.mpf("0.5") * mp.quad(lambda c: (1 + mp.mpf("1.5") * (1 - c * c)) * mp.cos(uD * c), [-1, 1])
     assert abs(ang_l - (2 * j0D - 2 * j2D)) < mp.mpf("1e-50")
     assert abs(ang_t - (2 * j0D + j2D)) < mp.mpf("1e-50")
-    lines.append(f"T2d j1^2=pi/6 OK; HU(KR0=10)={hu_vals['10']:.8f} (asym {3/(10*np.pi):.8f}); u1={blind_roots[0]}")
-    summary["thm2_hu_K10"] = round(hu_vals["10"], 10)
-    summary["thm2_hu_K20"] = round(hu_vals["20"], 10)
+
+    # Audit the revision-0 (W_1-only) S1/S2 pair: its omitted T_2 + T_3 shift is ~ -0.0546979126 n alpha0^2/(2 pi^2 R0^3)
+    q1, q2, w = mp.mpf("4.0"), mp.mpf("6.0"), mp.mpf("0.5")
+    M1_w1 = bump_integral_mp(q1, w, mp.mpf(0))
+    M2_w1 = bump_integral_mp(q2, w, mp.mpf(0))
+    A1 = mp.mpf(1)
+    A2_old = M1_w1 / M2_w1
+    eps_old = mp.mpf("0.5") * mp.e / max(A1, A2_old)
+    dT23_old_mp = eps_old * (A1 * bump_w23_mp(q1, w) - A2_old * bump_w23_mp(q2, w))
+    # Cross-check dT23_old in real space via K_23(s)/s
+    qs1_np = 4.0 + 0.5 * _GL48_X
+    qs2_np = 6.0 + 0.5 * _GL48_X
+    wh1_old = _GL48_W * 0.5 * qs1_np**2 * _GL48_PSI * float(eps_old * A1) / (2.0 * np.pi**2)
+    wh2_old = _GL48_W * 0.5 * qs2_np**2 * _GL48_PSI * float(eps_old * A2_old) / (2.0 * np.pi**2)
+    def _h_old(sv: np.ndarray) -> np.ndarray:
+        return (np.sinc(np.outer(sv, qs1_np) / np.pi) @ wh1_old) - (np.sinc(np.outer(sv, qs2_np) / np.pi) @ wh2_old)
+    dT23_old_rs = 0.0
+    for a0, b0 in [(0.0, 2.0), (2.0, 6.0), (6.0, 14.0), (14.0, 30.0), (30.0, 60.0)]:
+        sv = 0.5 * (b0 - a0) * _GL96_X + 0.5 * (b0 + a0)
+        dv = 0.5 * (b0 - a0)
+        kv = np.array([K23_realspace(float(s)) / float(s) for s in sv])
+        dT23_old_rs += float(np.sum(_GL96_W * dv * _h_old(sv) * kv)) * (2.0 * np.pi**2)
+    dT23_old_rs_err = abs(dT23_old_rs - float(dT23_old_mp))
+    assert dT23_old_rs_err < 1e-8, f"Old pair real- vs Fourier-space T23 mismatch: {dT23_old_rs_err}"
+    if certs is not None:
+        if abs(float(dT23_old_mp) - float(certs["thm2_old_pair_dT23"])) > 1e-7:
+            raise ValueError(f"thm2_old_pair_dT23 mismatch: got {float(dT23_old_mp):.10f}, cert {certs['thm2_old_pair_dT23']}")
+
+    lines.append(
+        f"T2d j1^2=pi/6 OK; Im(GGG)_qs_err={float(imggg_qs_err):.2e}; W23(0)=-4/9; "
+        f"W23_ft_err={w23_ft_err:.2e}; Wtot(u1)={wtot_u1:.6f}; "
+        f"rev0_pair_dT23={float(dT23_old_mp):.6f}; T1only_HU(KR0=10)={hu_vals['10']:.8f}"
+    )
+    summary["thm2_W23_zero"] = "-4/9"
+    summary["thm2_imggg_qs_err"] = f"{float(imggg_qs_err):.3e}"
+    summary["thm2_W23_fourier_err"] = f"{w23_ft_err:.3e}"
+    summary["thm2_Wtot_u1"] = round(wtot_u1, 10)
+    summary["thm2_old_pair_dT23"] = round(float(dT23_old_mp), 10)
+    summary["thm2_old_pair_dT23_real_err"] = f"{dT23_old_rs_err:.3e}"
+    summary["thm2_hu_T1only_K10"] = round(hu_vals["10"], 10)
+    summary["thm2_hu_T1only_K20"] = round(hu_vals["20"], 10)
     summary["thm2_blind_u1"] = float(blind_roots[0])
     summary["thm2_blind_u5"] = float(blind_roots[4])
 
-    # 2(e) Realizable smooth C^inf bump non-identifiability pair (S(q) in [0.5, 1.5], g2(r) > 0, S=1 on [0, 3.5])
-    q1, q2, w = mp.mpf("4.0"), mp.mpf("6.0"), mp.mpf("0.5")
-    M1 = bump_integral_mp(q1, w, mp.mpf(0))
-    M2 = bump_integral_mp(q2, w, mp.mpf(0))
+    # 2(e) Redone smooth C^inf bump non-identifiability pair matched to FULL W_tot = W_1 + W_23
+    M1_tot = bump_total_mp(q1, w)
+    M2_tot = bump_total_mp(q2, w)
+    M1_23 = bump_w23_mp(q1, w)
+    M2_23 = bump_w23_mp(q2, w)
     L1 = bump_l1_mp(q1, w)
     L2 = bump_l1_mp(q2, w)
-    A1 = mp.mpf(1)
-    A2 = M1 / M2
+    A2 = M1_tot / M2_tot
     eps = mp.mpf("0.5") * mp.e / max(A1, A2)
     h_ub = float(eps * (A1 * L1 + A2 * L2) / (2 * mp.pi**2))
     g2_min_lb = check_g2_nonneg(h_ub)
-    # Check S(q) >= 0 on a dense grid over [0, 8]
     s_grid = []
     for qi in np.linspace(0.0, 8.0, 161):
         qm = mp.mpf(str(qi))
         ds = eps * (A1 * smooth_bump_psi((qm - q1) / w) - A2 * smooth_bump_psi((qm - q2) / w))
         s_grid.append(float(1 + ds))
     s_min = check_structure_factor_nonneg(s_grid)
-    d_ldos = eps * (A1 * bump_integral_mp(q1, w, mp.mpf(0)) - A2 * bump_integral_mp(q2, w, mp.mpf(0)))
-    d_cdos_05 = float(eps * (A1 * bump_integral_mp(q1, w, mp.mpf("0.5")) - A2 * bump_integral_mp(q2, w, mp.mpf("0.5"))))
-    d_cdos_10 = float(eps * (A1 * bump_integral_mp(q1, w, mp.mpf("1.0")) - A2 * bump_integral_mp(q2, w, mp.mpf("1.0"))))
-    assert abs(d_ldos) < mp.mpf("1e-50")
-    assert d_cdos_05 > 4e-3 and d_cdos_10 < -1e-3
+    dT1_0 = eps * (A1 * M1_w1 - A2 * M2_w1)
+    dT23_0 = eps * (A1 * M1_23 - A2 * M2_23)
+    d_ldos_tot = dT1_0 + dT23_0
+    assert abs(d_ldos_tot) < mp.mpf("1e-50"), f"Full O(alpha0^2) mean LDOS not zero: {d_ldos_tot}"
+
+    # Check factorized-cavity Fourier evaluator self-consistency at Delta = 0
+    d_cdos_fact_00 = float(eps) * (bump_fact_cdos_np(4.0, 0.5, 0.0) - float(A2) * bump_fact_cdos_np(6.0, 0.5, 0.0))
+    assert abs(d_cdos_fact_00) < 1e-5, f"Factorized CDOS self-check failed at Delta=0: {d_cdos_fact_00}"
+    d_cdos_fact_05 = float(eps) * (bump_fact_cdos_np(4.0, 0.5, 0.5) - float(A2) * bump_fact_cdos_np(6.0, 0.5, 0.5))
+    d_cdos_fact_10 = float(eps) * (bump_fact_cdos_np(4.0, 0.5, 1.0) - float(A2) * bump_fact_cdos_np(6.0, 0.5, 1.0))
+    d_cdos_fact_20 = float(eps) * (bump_fact_cdos_np(4.0, 0.5, 2.0) - float(A2) * bump_fact_cdos_np(6.0, 0.5, 2.0))
+    d_cdos_fact_25 = float(eps) * (bump_fact_cdos_np(4.0, 0.5, 2.5) - float(A2) * bump_fact_cdos_np(6.0, 0.5, 2.5))
+    assert d_cdos_fact_05 < -2e-2 and d_cdos_fact_10 < -5e-3 and d_cdos_fact_20 > 4e-3 and d_cdos_fact_25 < -1e-3
+
+    # Exact disjoint double-ball cavity asymptotic limit for R0 << Delta << 1/k0:
+    # dCDOS_db(Delta) -> dT23(0) = -dT1(0) (modulated by sinc(k0*Delta) at finite k0*Delta)
+    d_cdos_db_asym = float(dT23_0)
+    assert abs(d_cdos_db_asym + float(dT1_0)) < 1e-14 and d_cdos_db_asym > 1e-3
+    k0_mod = mp.mpf("0.02")
+    D_mod = mp.mpf("50.0")
+    avg_im_G = mp.zeros(3)
+    for ax in [(D_mod, 0, 0), (-D_mod, 0, 0), (0, D_mod, 0), (0, -D_mod, 0), (0, 0, D_mod), (0, 0, -D_mod)]:
+        Gm = _G0_mp([ax[i] - rm_pt[i] for i in range(3)], k0_mod)
+        for ii in range(3):
+            for jj in range(3):
+                avg_im_G[ii, jj] += Gm[ii, jj].imag / 6
+    t3_ret_mod = (6 * mp.pi / k0_mod) * (mp.mpf(1) / 3) * sum((g1n_m * gnm_m * avg_im_G)[i, i] for i in range(3))
+    t3_sinc_pred = t3_pt * mp.sin(k0_mod * D_mod) / (k0_mod * D_mod)
+    sinc_mod_err = float(abs(t3_ret_mod - t3_sinc_pred) / abs(t3_sinc_pred))
+    assert sinc_mod_err < 1e-3, f"Double-ball sinc(k0*Delta) modulation check failed: {sinc_mod_err}"
+
     if certs is not None:
         if abs(float(A2) - float(certs["thm2_bump_A2"])) > 1e-9:
             raise ValueError(f"thm2_bump_A2 mismatch: got {float(A2):.12f}, cert {certs['thm2_bump_A2']}")
         if h_ub > float(certs["thm2_bump_h_ub"]):
             raise ValueError(f"thm2_bump_h_ub violated: |h|_ub={h_ub:.12f} > {certs['thm2_bump_h_ub']}")
-    lines.append(f"T2e Non-id bump: S_min={s_min:.4f}, |h|_ub={h_ub:.6f} (g2>={g2_min_lb:.4f}), dCDOS(0.5)={d_cdos_05:.6f}, dCDOS(1.0)={d_cdos_10:.6f}")
+    lines.append(
+        f"T2e Non-id bump (FULL W_1+W_23): A2={float(A2):.10f}, S_min={s_min:.4f}, |h|_ub={h_ub:.6f} "
+        f"(g2>={g2_min_lb:.4f}), dT23(0)={d_cdos_db_asym:+.6f}, "
+        f"dCDOS_fact(0.5/1/2/2.5)={d_cdos_fact_05:+.5f}/{d_cdos_fact_10:+.5f}/{d_cdos_fact_20:+.5f}/{d_cdos_fact_25:+.5f}"
+    )
     summary["thm2_bump_A2"] = round(float(A2), 10)
+    summary["thm2_bump_S_min"] = round(s_min, 6)
     summary["thm2_bump_h_ub"] = round(h_ub, 10)
-    summary["thm2_bump_dCDOS_05"] = round(d_cdos_05, 10)
-    summary["thm2_bump_dCDOS_10"] = round(d_cdos_10, 10)
+    summary["thm2_bump_dT1_0"] = round(float(dT1_0), 10)
+    summary["thm2_bump_dT23_0"] = round(float(dT23_0), 10)
+    summary["thm2_bump_dLDOS_tot"] = f"{float(d_ldos_tot):.3e}"
+    summary["thm2_bump_dCDOS_fact_00_err"] = f"{abs(d_cdos_fact_00):.3e}"
+    summary["thm2_bump_dCDOS_fact_05"] = round(d_cdos_fact_05, 8)
+    summary["thm2_bump_dCDOS_fact_10"] = round(d_cdos_fact_10, 8)
+    summary["thm2_bump_dCDOS_fact_20"] = round(d_cdos_fact_20, 8)
+    summary["thm2_bump_dCDOS_fact_25"] = round(d_cdos_fact_25, 8)
+    summary["thm2_bump_dCDOS_db_asym"] = round(d_cdos_db_asym, 10)
+    summary["thm2_bump_dCDOS_sinc_err"] = f"{sinc_mod_err:.3e}"
 
     # =======================================================================
     # THEOREM 3: PSD/passivity cone, 3-point CDOS triangle bound,
@@ -824,13 +1144,17 @@ def main() -> None:
             "problem": "PC-001236",
             "thm1_cauchy_det": det_map,
             "thm1_laplace_cond_N6_lo": "1.0e8",
+            "thm1_laplace_amp_N6_lo": "2.0e4",
+            "thm1_laplace_amp_N6_hi": "2.5e4",
             "thm1_lambert_qmax_eta1e6": f"{summary['thm1_lambert_eta1e6']:.10f}",
             "thm1_lambert_qmax_eta1e12": f"{summary['thm1_lambert_eta1e12']:.10f}",
             "thm2_first_born_iso_x1_coeff": "11/30",
+            "thm2_W23_zero": "-4/9",
+            "thm2_old_pair_dT23": f"{summary['thm2_old_pair_dT23']:.10f}",
             "thm2_blind_roots_u": blind_iv,
-            "thm2_hyperuniform_K10": f"{summary['thm2_hu_K10']:.10f}",
+            "thm2_hyperuniform_T1only_K10": f"{summary['thm2_hu_T1only_K10']:.10f}",
             "thm2_bump_A2": f"{summary['thm2_bump_A2']:.10f}",
-            "thm2_bump_h_ub": "0.57",
+            "thm2_bump_h_ub": "0.62",
             "thm3_cluster_ot_tol": "1e-13",
             "thm4_leseur_eq31_ratio": "pi",
             "thm4_leseur_hwhm": [(ha - flint.arb("1e-13")).mid().str(18, radius=False),

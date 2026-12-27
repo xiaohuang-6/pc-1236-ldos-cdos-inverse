@@ -8,7 +8,10 @@
   },
   "thm1_lambert_qmax_eta1e12": "17.6884207909",
   "thm1_lambert_qmax_eta1e6": "10.2334134765",
+  "thm1_laplace_amp_N6_hi": "2.5e4",
+  "thm1_laplace_amp_N6_lo": "2.0e4",
   "thm1_laplace_cond_N6_lo": "1.0e8",
+  "thm2_W23_zero": "-4/9",
   "thm2_blind_roots_u": [
     [
       "4.49340945790896418",
@@ -31,10 +34,11 @@
       "17.2207552719308687"
     ]
   ],
-  "thm2_bump_A2": "0.5875736362",
-  "thm2_bump_h_ub": "0.57",
+  "thm2_bump_A2": "0.6664001334",
+  "thm2_bump_h_ub": "0.62",
   "thm2_first_born_iso_x1_coeff": "11/30",
-  "thm2_hyperuniform_K10": "0.0912384545",
+  "thm2_hyperuniform_T1only_K10": "0.0912384545",
+  "thm2_old_pair_dT23": "-0.0546979126",
   "thm3_cluster_ot_tol": "1e-13",
   "thm4_desousa_kltr_exact": {
     "0.466": "1.244550",
